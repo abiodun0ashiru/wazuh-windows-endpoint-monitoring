@@ -16,6 +16,8 @@ The primary adapter was changed from Bridged to NAT.
 
 A second network adapter was configured as Host-only.
 
+<img width="757" height="734" alt="01-vmware-network-settings" src="https://github.com/user-attachments/assets/1402c992-177e-4053-88b5-37270be89176" />
+
 | Adapter | Connection | Purpose |
 |---|---|---|
 | Adapter 1 | NAT | Internet access and updates |
@@ -82,6 +84,8 @@ Agent enrollment test:
 ```powershell
 Test-NetConnection 192.168.168.10 -Port 1515
 ```
+
+<img width="565" height="376" alt="14-tcp-connectivity-tests" src="https://github.com/user-attachments/assets/a008e6eb-3e6e-4835-b0d9-1f761968d656" />
 
 Both TCP connectivity tests were reported as successful.
 
