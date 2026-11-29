@@ -1,0 +1,51 @@
+<!-- Sanitized Wazuh Windows Agent Configuration -->
+<!-- Educational reference, not a complete replacement configuration -->
+
+<ossec_config>
+
+  <!-- Wazuh Manager Communication -->
+
+  <client>
+    <server>
+      <address>192.168.168.10</address>
+      <port>1514</port>
+      <protocol>tcp</protocol>
+    </server>
+
+    <config-profile>windows, windows10</config-profile>
+    <crypto_method>aes</crypto_method>
+    <notify_time>20</notify_time>
+    <time-reconnect>60</time-reconnect>
+    <auto_restart>yes</auto_restart>
+  </client>
+
+  <!-- Agent Event Buffer -->
+
+  <client_buffer>
+    <disabled>no</disabled>
+    <queue_size>5000</queue_size>
+    <events_per_second>500</events_per_second>
+  </client_buffer>
+
+  <!-- Windows Application Logs -->
+
+  <localfile>
+    <location>Application</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+
+  <!-- Windows Security Logs -->
+
+  <localfile>
+    <location>Security</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+
+  <!-- Windows System Logs -->
+
+  <localfile>
+    <location>System</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+
+</ossec_config>
