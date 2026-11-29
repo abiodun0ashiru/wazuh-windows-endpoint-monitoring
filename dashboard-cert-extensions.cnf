@@ -1,0 +1,18 @@
+# Dashboard TLS certificate extension example
+
+basicConstraints = critical,CA:FALSE
+
+keyUsage = critical,digitalSignature,keyEncipherment
+
+extendedKeyUsage = serverAuth
+
+subjectAltName = @alt_names
+
+subjectKeyIdentifier = hash
+
+authorityKeyIdentifier = keyid,issuer
+
+[alt_names]
+IP.1 = 192.168.168.10
+IP.2 = 127.0.0.1
+DNS.1 = wazuh-dashboard
