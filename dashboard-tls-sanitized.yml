@@ -1,0 +1,13 @@
+# Sanitized Wazuh Dashboard TLS Configuration
+# Selected settings only
+
+server.ssl.enabled: true
+
+server.ssl.certificate: "/etc/wazuh-dashboard/certs/lab-dashboard.pem"
+
+server.ssl.key: "/etc/wazuh-dashboard/certs/lab-dashboard-key.pem"
+
+opensearch.ssl.verificationMode: certificate
+
+opensearch.ssl.certificateAuthorities:
+  - "/etc/wazuh-dashboard/certs/root-ca.pem"
