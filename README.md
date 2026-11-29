@@ -37,11 +37,7 @@ sudo /var/ossec/bin/wazuh-control info
 
 Observed output:
 
-```text
-WAZUH_VERSION="v4.14.11"
-WAZUH_REVISION="rc2"
-WAZUH_TYPE="server"
-```
+<img width="550" height="65" alt="03-manager-version" src="https://github.com/user-attachments/assets/4aec3bdc-3ad8-4725-87cc-5de70e60afdd" />
 
 The rc2 revision identifies the installed environment as a release-candidate build.
 
@@ -66,6 +62,8 @@ sudo ss -lntp | grep -E ':(1514|1515)\b'
 ```
 
 Observed results confirmed:
+
+<img width="838" height="76" alt="13-manager-listening-ports" src="https://github.com/user-attachments/assets/25e2f516-6a5f-4b08-b240-bfa72e43e10a" />
 
 - TCP 1514 listening through wazuh-remoted.
 - TCP 1515 listening through wazuh-authd.
@@ -95,6 +93,8 @@ Snapshot name:
 ```text
 WAZUH - Secure HTTPS Baseline
 ```
+
+<img width="673" height="499" alt="11-vmware-snapshot" src="https://github.com/user-attachments/assets/06d30dd0-e558-411a-a7d0-bd8396d3da1a" />
 
 This recovery point was established before further endpoint monitoring changes.
 
