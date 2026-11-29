@@ -1,66 +1,124 @@
-# Home Lab Network Architecture
+# Phase 02 – VMware Network Configuration
 
-## Overview
+## Objective
 
-The cybersecurity home lab was designed using VMware Workstation with separate NAT and host-only network interfaces.
+Establish reliable and isolated communication between the Wazuh server, Windows endpoint and physical analyst workstation.
 
-This architecture provides internet connectivity for system updates while allowing security monitoring traffic to travel over an isolated virtual network.
+## Initial Configuration
 
-## Network Topology
+The Wazuh virtual machine initially used a bridged network adapter.
 
-```mermaid
-flowchart TD
-    HOST["Physical Windows Host<br/>192.168.168.1"]
-    VMNET["VMnet1 Host-Only Network<br/>192.168.168.0/24"]
-    WAZUH["Wazuh OVA<br/>192.168.168.10"]
-    WIN["WIN11-HELPDESK<br/>Wazuh Agent"]
-    KALI["Kali Linux<br/>Planned Integration"]
-    NAT["VMware NAT Network"]
-    INTERNET["Internet / Updates"]
+The networking configuration was redesigned to separate internet access from internal security monitoring traffic.
 
-    HOST -->|HTTPS 443| VMNET
-    WIN -->|TCP 1514 and 1515| VMNET
-    VMNET --> WAZUH
-    KALI -.->|Planned| VMNET
-    WAZUH --> NAT
-    WIN --> NAT
-    NAT --> INTERNET
+## Step 1 – Configure VMware Network Adapters
+
+The primary adapter was changed from Bridged to NAT.
+
+A second network adapter was configured as Host-only.
+
+| Adapter | Connection | Purpose |
+|---|---|---|
+| Adapter 1 | NAT | Internet access and updates |
+| Adapter 2 | Host-only | Internal lab communication |
+
+The Windows endpoint was also prepared with NAT and host-only networking.
+
+## Step 2 – Configure Static IP Addressing
+
+The Wazuh server was configured with the following network settings:
+
+| Parameter | Value |
+|---|---|
+| NAT interface | eth0 |
+| Observed NAT IP | 192.168.77.131 |
+| Host-only interface | eth1 |
+| Static host-only IP | 192.168.168.10 |
+| Host-only network | 192.168.168.0/24 |
+| Subnet mask | 255.255.255.0 |
+| Windows host VMnet1 | 192.168.168.1 |
+
+The host-only interface does not require its own default gateway for communication within the subnet.
+
+## Step 3 – Verify Linux Network Configuration
+
+```bash
+ip addr
+ip route
+ip -4 addr show eth1
 ```
 
-## Network Interfaces
+These commands provide visibility into configured interfaces, IP addresses and routing information.
 
-| System | Interface | Network Type | Address |
-|---|---|---|---|
-| Wazuh OVA | eth0 | NAT | 192.168.77.131 |
-| Wazuh OVA | eth1 | Host-only | 192.168.168.10 |
-| Windows Host | VMnet1 | Host-only | 192.168.168.1 |
-| Windows VM | Primary adapter | NAT | DHCP |
-| Windows VM | Secondary adapter | Host-only | VMnet1 subnet |
+## Step 4 – Verify Windows Network Configuration
 
-The Wazuh NAT address shown above was observed during the original configuration and may change if assigned through DHCP.
+From the Windows endpoint:
 
-## Communication Ports
+```powershell
+ipconfig /all
+```
 
-| Port | Protocol | Purpose |
-|---|---|---|
-| 443 | TCP | Wazuh Dashboard |
-| 1514 | TCP | Agent communication |
-| 1515 | TCP | Agent enrollment |
-| 22 | TCP | SSH and SCP administration |
+From the physical Windows host:
 
-## Security Design Decisions
+```powershell
+Get-NetIPAddress -InterfaceAlias "VMware Network Adapter VMnet1" -AddressFamily IPv4
+```
 
-- NAT provides internet connectivity without requiring bridged networking.
-- Host-only networking provides a private communication path between lab systems.
-- A static manager address prevents endpoint communication failures caused by address changes.
-- HTTPS protects dashboard communication.
-- Endpoint monitoring traffic is directed toward the manager's host-only address.
+The network configuration was reviewed to ensure compatible IP addressing.
 
-## Security Limitations
+## Step 5 – Verify Connectivity
 
-- Host-only networking does not isolate the VMs from the physical host.
-- The Wazuh Manager was observed listening on all interfaces for ports 1514 and 1515.
-- Interface-specific firewall restrictions remain a future hardening task.
-- NAT connectivity remains available for authorized software downloads and updates.
+```powershell
+ping 192.168.168.10
+```
 
-[Return to Project Overview](../README.md)
+Agent communication test:
+
+```powershell
+Test-NetConnection 192.168.168.10 -Port 1514
+```
+
+Agent enrollment test:
+
+```powershell
+Test-NetConnection 192.168.168.10 -Port 1515
+```
+
+Both TCP connectivity tests were reported as successful.
+
+## Static IP Address Selection
+
+An alternative static IP address, 150.1.7.99, was considered.
+
+However, this address was unsuitable for the configured host-only subnet because it belongs to a different network and falls outside RFC 1918 private address ranges.
+
+The selected address, 192.168.168.10, belongs to the same subnet as the Windows host adapter.
+
+This allows direct communication without requiring additional routing.
+
+## Security Considerations
+
+- Host-only networking limits direct exposure to the physical network.
+- NAT provides outbound connectivity.
+- Static IP addressing provides a consistent Wazuh Manager destination.
+- Firewall restrictions should be reviewed separately.
+- Host-only endpoint addresses should not conflict with other devices or DHCP allocations.
+
+## Project Evidence
+
+Add screenshots of:
+
+- VMware network adapter configuration
+- Virtual Network Editor
+- Linux interface configuration
+- Windows ipconfig results
+- Successful TCP connectivity tests
+
+## Outcome
+
+A functional virtual network was established, allowing Windows endpoints to communicate with the Wazuh Manager through an isolated host-only network.
+
+## Lessons Learned
+
+A valid static IP address must be compatible with the configured network subnet. Successful connectivity also depends on routing, firewall policies and the availability of the destination service.
+
+[Previous: Wazuh Server Setup](01-wazuh-server-setup.md) | [Next: SSL/TLS Remediation](03-ssl-tls-remediation.md)
