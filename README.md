@@ -1,115 +1,118 @@
-# Home Lab Network Architecture
+# Phase 01 – Wazuh Server Setup
 
-## Project Overview
+## Objective
 
-This project demonstrates the implementation of a Security Operations Center (SOC) home lab using Wazuh SIEM/XDR, VMware Workstation and Windows 11.
+Deploy and validate a centralized Wazuh SIEM/XDR server within a virtualized cybersecurity home lab.
 
-The objective was to establish a centralized security monitoring environment capable of collecting, analyzing and detecting security events from a Windows endpoint.
+## Environment
 
-Throughout the project, I implemented network segmentation, configured secure dashboard access, deployed a Windows security agent, troubleshot enrollment failures and validated Windows authentication monitoring.
+- Hypervisor: VMware Workstation
+- Deployment method: Wazuh OVA
+- Operating environment: Linux
+- Wazuh Manager version: v4.14.11
+- Revision: rc2
 
-## Project Status
+## Wazuh Components
 
-**Operational — Windows endpoint monitoring established.**
-
-## Objectives
-
-- Deploy a centralized Wazuh SIEM/XDR environment.
-- Establish isolated communication between virtual machines.
-- Implement trusted SSL/TLS dashboard access.
-- Deploy and register a Wazuh Windows agent.
-- Collect Windows security telemetry.
-- Detect and investigate failed authentication events.
-- Apply structured troubleshooting and root cause analysis.
-
-## Technologies Used
-
-| Technology | Purpose |
+| Component | Function |
 |---|---|
-| Wazuh SIEM/XDR | Centralized security monitoring |
-| VMware Workstation | Virtualization and network segmentation |
-| Windows 11 | Monitored endpoint |
-| Linux | Wazuh server environment |
-| PowerShell | Windows administration |
-| Bash | Linux administration |
-| OpenSSL | Certificate generation and validation |
-| Windows Event Viewer | Security event analysis |
-| Kali Linux | Planned security simulations |
+| Wazuh Manager | Receives and analyzes endpoint security events |
+| Wazuh Indexer | Indexes and stores security information |
+| Wazuh Dashboard | Provides centralized monitoring and investigation |
+| Filebeat | Forwards alerts from the manager to the indexer |
 
-## Lab Architecture
+## Step 1 – Deploy the Wazuh OVA
 
-The environment uses NAT networking for internet connectivity and host-only networking for isolated security monitoring.
+The Wazuh virtual appliance was imported into VMware Workstation and configured as the centralized monitoring platform.
 
-| System | Role | IP Address |
-|---|---|---|
-| Physical Windows Host | SOC analyst workstation | 192.168.168.1 |
-| Wazuh OVA | SIEM/XDR server | 192.168.168.10 |
-| WIN11-HELPDESK | Monitored endpoint | VMnet1 subnet |
-| Kali Linux | Future security testing | Pending integration |
+Using the OVA allowed the core Wazuh components to be deployed together without manually installing each component.
 
-See the [Network Architecture](architecture/network-diagram.md) for additional details.
+## Step 2 – Verify Manager Version
 
-## Project Documentation
+The installed Wazuh version was verified using:
 
-| Phase | Documentation |
-|---|---|
-| 01 | [Wazuh Server Setup](documentation/01-wazuh-server-setup.md) |
-| 02 | [Network Configuration](documentation/02-network-configuration.md) |
-| 03 | [SSL/TLS Certificate Remediation](documentation/03-ssl-tls-remediation.md) |
-| 04 | [Windows Agent Installation](documentation/04-windows-agent-installation.md) |
-| 05 | [Agent Troubleshooting](documentation/05-agent-troubleshooting.md) |
-| 06 | [Authentication Monitoring](documentation/06-authentication-monitoring.md) |
+```bash
+sudo /var/ossec/bin/wazuh-control info
+```
 
-## Security Monitoring Use Case
+Observed output:
 
-The initial detection scenario involved generating a failed Windows authentication attempt and investigating the corresponding Windows Security Event ID 4625 using Wazuh.
+```text
+WAZUH_VERSION="v4.14.11"
+WAZUH_REVISION="rc2"
+WAZUH_TYPE="server"
+```
 
-This exercise demonstrated the workflow of endpoint event generation, security log collection, centralized analysis and alert investigation.
+The rc2 revision identifies the installed environment as a release-candidate build.
 
-See [Authentication Monitoring](documentation/06-authentication-monitoring.md).
+## Step 3 – Verify Wazuh Services
 
-## Challenges Resolved
+```bash
+sudo systemctl is-active wazuh-manager wazuh-indexer wazuh-dashboard filebeat
+```
 
-| Challenge | Resolution |
-|---|---|
-| Dashboard SSL/TLS trust error | Created a dedicated Certificate Authority and trusted dashboard certificate |
-| Certificate IP address mismatch | Configured the appropriate Subject Alternative Name |
-| Windows service permission error | Used elevated PowerShell |
-| Agent enrollment failure | Corrected the configured Wazuh Manager IP address |
-| Authentication monitoring issue | Investigated Windows audit policies and security event logs |
-| Audit policy command error | Corrected PowerShell command syntax |
+The expected result is an active status for all four services.
 
-## Skills Demonstrated
+Individual services can be investigated using:
 
-- SIEM/XDR administration
-- Endpoint security monitoring
-- Security log analysis
-- Network segmentation
-- TCP/IP troubleshooting
-- Public Key Infrastructure
-- Windows and Linux administration
-- Root cause analysis
-- Security alert investigation
-- Configuration management and recovery planning
+```bash
+sudo systemctl status wazuh-manager --no-pager
+```
 
-## Future Enhancements
+## Step 4 – Verify Listening Ports
 
-- [ ] Microsoft Sysmon integration
-- [ ] Microsoft Defender monitoring
-- [ ] Advanced PowerShell logging
-- [ ] File Integrity Monitoring
-- [ ] Vulnerability detection
-- [ ] Custom detection rules
-- [ ] Controlled security simulations
-- [ ] MITRE ATT&CK mapping
-- [ ] Incident investigation reports
+```bash
+sudo ss -lntp | grep -E ':(1514|1515)\b'
+```
 
-## References
+Observed results confirmed:
 
-- [Wazuh Documentation](https://documentation.wazuh.com/)
-- [Microsoft Security Auditing](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/)
-- [MITRE ATT&CK](https://attack.mitre.org/)
+- TCP 1514 listening through wazuh-remoted.
+- TCP 1515 listening through wazuh-authd.
 
-## Network Interfaces
+These services provide agent communication and automatic enrollment.
 
-This project was conducted in an authorized cybersecurity home lab for educational purposes, defensive security monitoring and professional development.
+## Step 5 – Verify Initial Agent Registration
+
+```bash
+sudo /var/ossec/bin/agent_control -l
+```
+
+Initial observed result:
+
+```text
+ID: 000, Name: wazuh-server (server), IP: 127.0.0.1, Active/Local
+```
+
+At this stage, no external endpoint agents were registered.
+
+## Step 6 – Establish a Recovery Baseline
+
+After network configuration and certificate remediation, a VMware snapshot was created to preserve the working server configuration.
+
+Snapshot name:
+
+```text
+WAZUH - Secure HTTPS Baseline
+```
+
+This recovery point was established before further endpoint monitoring changes.
+
+## Project Evidence
+
+- Manager version verification
+- Wazuh service validation
+- Listening port verification
+- VMware baseline snapshot
+
+## Outcome
+
+A functional Wazuh server was established and prepared for external Windows endpoint enrollment.
+
+## Lessons Learned
+
+Deploying a functioning SIEM requires validating not only the application installation but also its underlying services, network connectivity and communication ports.
+
+The installed release-candidate version should also be considered when selecting compatible endpoint agent packages.
+
+[Next: Network Configuration](02-network-configuration.md) | [Project Overview](../README.md)
