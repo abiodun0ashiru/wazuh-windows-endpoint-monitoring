@@ -58,7 +58,7 @@
 
 ---
 
-<img width="673" height="499" alt="11-vmware-snapshot" src="https://github.com/user-attachments/assets/2c126d62-a8ae-4ffe-9742-bd0ed03189d4" />
+<img width="673" height="499" alt="11-vmware-snapshot" src="https://github.com/user-attachments/assets/06d30dd0-e558-411a-a7d0-bd8396d3da1a" />
 
 *Figure 11: VMware recovery snapshot preserving a validated system configuration to support rollback, disaster recovery and controlled infrastructure changes.*
 
