@@ -82,6 +82,6 @@
 
 ---
 
-<img width="605" height="242" alt="15-certificate-validation" src="https://github.com/user-attachments/assets/11095bcb-a3d9-485b-830d-91528422e49a" />
+<img width="422" height="97" alt="15-certificate-validation1" src="https://github.com/user-attachments/assets/0d9fe46e-ed74-4a00-bf0d-bbfaa3b9b146" /><img width="605" height="145" alt="15-certificate-validation2" src="https://github.com/user-attachments/assets/ef039b91-1cd1-4401-af62-3be3ffff90b0" />
 
 *Figure 15: Successful OpenSSL validation of the custom dashboard TLS certificate, confirming certificate chain trust, server authentication purpose and correct Subject Alternative Name configuration.*
