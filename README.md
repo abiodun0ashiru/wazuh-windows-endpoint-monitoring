@@ -128,13 +128,7 @@ Select-String `
 
 The intended manager configuration is:
 
-```xml
-<server>
-  <address>192.168.168.10</address>
-  <port>1514</port>
-  <protocol>tcp</protocol>
-</server>
-```
+<img width="1009" height="464" alt="06-corrected-agent-configuration" src="https://github.com/user-attachments/assets/2ba46db0-d52c-4b39-9515-986ea6b273b8" />
 
 ## Step 8 – Verify Agent Enrollment
 
@@ -162,6 +156,8 @@ Add screenshots of:
 - Wazuh Dashboard endpoint summary
 
 ## Outcome
+
+<img width="1366" height="680" alt="07-active-windows-agent" src="https://github.com/user-attachments/assets/7de4b23f-34e6-4959-8240-68c9faf59198" />
 
 The Windows agent was installed and subsequently integrated with the centralized monitoring environment following remediation of the enrollment issue.
 
