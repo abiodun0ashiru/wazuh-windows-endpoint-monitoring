@@ -25,11 +25,7 @@ The original certificate SAN included 127.0.0.1 rather than the intended dashboa
 
 ## Step 1 – Inspect the Existing Certificate
 
-```bash
-sudo openssl x509 \
--in /etc/wazuh-dashboard/certs/wazuh-dashboard.pem \
--noout -subject -issuer -dates -ext subjectAltName
-```
+<img width="605" height="145" alt="15-certificate-validation2" src="https://github.com/user-attachments/assets/ef039b91-1cd1-4401-af62-3be3ffff90b0" />
 
 Certificate IP verification was also performed.
 
@@ -84,13 +80,7 @@ The dashboard certificate was signed by the dedicated private CA with a validity
 
 ## Step 5 – Validate the New Certificate
 
-```bash
-sudo openssl verify \
--CAfile /root/wazuh-dashboard-tls/lab-ca.pem \
--purpose sslserver \
--verify_ip 192.168.168.10 \
-/root/wazuh-dashboard-tls/dashboard.pem
-```
+<img width="422" height="97" alt="15-certificate-validation1" src="https://github.com/user-attachments/assets/0d9fe46e-ed74-4a00-bf0d-bbfaa3b9b146" />
 
 The certificate passed chain, server-purpose and IP identity validation.
 
@@ -216,6 +206,10 @@ Add sanitized screenshots showing:
 ## Outcome
 
 Trusted HTTPS communication was established while preserving the original internal Wazuh certificate infrastructure.
+
+<img width="1366" height="726" alt="02-secure-dashboard-access" src="https://github.com/user-attachments/assets/cb1e7cf6-b865-4346-939b-b86bdd6bd546" /><img width="334" height="247" alt="02-secure-dashboard-access2" src="https://github.com/user-attachments/assets/fc698a21-ccbe-4685-89b0-276d6bcb786f" />
+
+
 
 ## Lessons Learned
 
