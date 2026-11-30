@@ -10,11 +10,7 @@ Investigate and resolve Windows agent startup and enrollment failures using a st
 
 Attempting to start the Wazuh agent returned:
 
-```text
-Start-Service : Service 'Wazuh (WazuhSvc)' cannot be started.
-
-Cannot open WazuhSvc service on computer '.'.
-```
+<img width="1016" height="181" alt="12-agent-service-permission-error" src="https://github.com/user-attachments/assets/34b32bee-8f27-4730-a1f8-5b0306f29846" />
 
 ### Investigation
 
@@ -57,10 +53,9 @@ sudo /var/ossec/bin/agent_control -l
 
 Observed result:
 
-```text
-ID: 000, Name: wazuh-server (server),
-IP: 127.0.0.1, Active/Local
-```
+<img width="906" height="760" alt="04-agent-enrollment-error" src="https://github.com/user-attachments/assets/40f7a035-b0a6-4025-9548-cffd5442b045" />
+
+*Figure 4: Wazuh agent log analysis revealing repeated enrollment failures (Error 1208) caused by communication attempts with an incorrect manager IP address.*
 
 The Windows endpoint was absent from the registered agents list.
 
@@ -92,6 +87,8 @@ Test-NetConnection 192.168.168.10 -Port 1515
 
 Both tests were reported as successful.
 
+<img width="565" height="376" alt="14-tcp-connectivity-tests" src="https://github.com/user-attachments/assets/a008e6eb-3e6e-4835-b0d9-1f761968d656" />
+
 This reduced the likelihood of a network connectivity or firewall issue involving the intended manager address.
 
 ### Investigation Step 3 – Verify Manager Listening Ports
@@ -112,13 +109,9 @@ Select-String `
 
 The following incorrect configuration was identified:
 
-```xml
-<server>
-  <address>192.168.77.2</address>
-  <port>1514</port>
-  <protocol>tcp</protocol>
-</server>
-```
+<img width="987" height="714" alt="05-incorrect-agent-configuration" src="https://github.com/user-attachments/assets/ecbfcdaa-f356-4786-9824-1f8e7d5ae807" />
+
+*Figure 5: Inspection of the Windows agent configuration identifying an incorrect Wazuh Manager IP address (192.168.77.2) as the root cause of the enrollment failure.*
 
 ### Investigation Step 5 – Analyze Agent Logs
 
